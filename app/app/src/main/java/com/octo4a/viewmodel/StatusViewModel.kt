@@ -35,7 +35,7 @@ class StatusViewModel(context: Application,
 
                     val app = getApplication<Octo4aApplication>()
                     val pInfo: PackageInfo = app.packageManager.getPackageInfo(app.packageName, 0)
-                    val version = pInfo.versionName
+                    val version = pInfo.versionName!!
                     if (SemVer.parse(version) < SemVer.parse(newestRelease.tagName)) {
                         // New version available, check if is built already
                         if (newestRelease.assets.any { it.name.contains("bootstrap") }

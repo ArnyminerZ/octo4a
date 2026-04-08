@@ -5,10 +5,11 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 
 class ManualLifecycleOwner : LifecycleOwner {
-    private val lifecycleRegistry: LifecycleRegistry
+    private val lifecycleRegistry: LifecycleRegistry = LifecycleRegistry(this)
+
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
 
     init {
-        lifecycleRegistry = LifecycleRegistry(this)
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
     }
 
@@ -18,9 +19,5 @@ class ManualLifecycleOwner : LifecycleOwner {
 
     fun stop() {
         lifecycleRegistry.currentState = Lifecycle.State.CREATED
-    }
-
-    override fun getLifecycle(): Lifecycle {
-        return lifecycleRegistry
     }
 }

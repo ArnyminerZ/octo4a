@@ -1,12 +1,10 @@
 package com.octo4a.utils
 
-import com.bugsnag.android.Bugsnag
 import com.octo4a.repository.LogType
 import com.octo4a.repository.LoggerRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.Duration
 import java.util.Date
 
 suspend fun <T> withIO(block: suspend CoroutineScope.() -> T) = withContext(Dispatchers.IO, block)
@@ -90,14 +88,14 @@ fun retryOperation(
     var timesLeft = maxRetries
 
     while (true) {
-        var started = Date()
+        val started = Date()
         try {
 
             op()
             return
         } catch (e: java.lang.Exception) {
             timesLeft--
-            var now = Date()
+            val now = Date()
             // Don't wanna use Duration.between because it's not available on API 24
             if (now.time - started.time < minSeconds * 1000) {
                 throw e

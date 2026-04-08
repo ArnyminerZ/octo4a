@@ -50,7 +50,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private val installPluginExtras by lazy { findPreference<Preference>("installPluginExtras") }
     private val imageRotation by lazy { findPreference<ListPreference>("imageRotation") }
     private val manualAF by lazy { findPreference<SwitchPreferenceCompat>("manualAF") }
-    private val enableBugReporting by lazy { findPreference<SwitchPreferenceCompat>("enableBugReporting") }
 
     private val requestCameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
@@ -63,13 +62,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.main_preferences, rootKey)
-
-        enableBugReporting?.setOnPreferenceChangeListener { _, newValue ->
-            if (newValue as Boolean) {
-                (activity?.application as Octo4aApplication).startBugsnag()
-            }
-            true
-        }
 
         setupSSHSettings()
     }
@@ -139,7 +131,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     octoprintHandler.startSSH()
                 } else {
                     enableSSH?.isChecked = false
-                    preferenceManager.showDialog(sshPasswordPref)
+                    preferenceManager.showDialog(sshPasswordPref!!)
                 }
             } else {
                 octoprintHandler.stopSSH()
@@ -153,7 +145,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 sshPasswordPref?.summaryProvider =
                     Preference.SummaryProvider<EditTextPreference> { pref ->
-                        "*".repeat(pref?.text?.length ?: 0)
+                        "*".repeat(pref.text?.length ?: 0)
                     }
             }
             setOnPreferenceChangeListener { _, newValue ->
@@ -261,8 +253,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 true
             }
         }
-        val currentCam = prefs.selectedCamera
-        selectedCameraPref?.value = currentCam!!
+        val currentCam = prefs.selectedCamera!!
+        selectedCameraPref?.value = currentCam
         setCameraResolutions(currentCam)
         selectedCameraResolution?.value = prefs.selectedResolution
         selectedCameraVideoResolution?.value = prefs.selectedVideoResolution
@@ -292,38 +284,20 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private fun startCameraServer() {
         val activityContext = requireActivity()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            val cameraServiceIntent = Intent(activityContext, CameraService::class.java)
+        val cameraServiceIntent = Intent(activityContext, CameraService::class.java)
 
-            if (activityContext.isServiceRunning(CameraService::class.java)) {
-                activityContext.stopService(cameraServiceIntent)
-            }
-            activityContext.startService(cameraServiceIntent)
-        } else {
-            val cameraServiceIntent = Intent(activityContext, LegacyCameraService::class.java)
-
-            if (activityContext.isServiceRunning(LegacyCameraService::class.java)) {
-                activityContext.stopService(cameraServiceIntent)
-            }
-            activityContext.startService(cameraServiceIntent)
+        if (activityContext.isServiceRunning(CameraService::class.java)) {
+            activityContext.stopService(cameraServiceIntent)
         }
+        activityContext.startService(cameraServiceIntent)
     }
 
     private fun stopCameraServer() {
         val activityContext = requireActivity()
+        val cameraServiceIntent = Intent(activityContext, CameraService::class.java)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            val cameraServiceIntent = Intent(activityContext, CameraService::class.java)
-
-            if (activityContext.isServiceRunning(CameraService::class.java)) {
-                activityContext.stopService(cameraServiceIntent)
-            }
-        } else {
-            val cameraServiceIntent = Intent(activityContext, LegacyCameraService::class.java)
-
-            if (activityContext.isServiceRunning(LegacyCameraService::class.java)) {
-                activityContext.stopService(cameraServiceIntent)
-            }
+        if (activityContext.isServiceRunning(CameraService::class.java)) {
+            activityContext.stopService(cameraServiceIntent)
         }
     }
 }

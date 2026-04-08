@@ -11,17 +11,18 @@ import com.octo4a.viewmodel.NetworkStatusViewModel
 import com.octo4a.viewmodel.StatusViewModel
 import io.ktor.client.*
 import io.ktor.client.engine.android.*
-import io.ktor.client.features.json.*
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.serialization.gson.gson
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
-import org.koin.androidx.viewmodel.dsl.viewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val appModule = module {
     single {
         HttpClient(Android) {
-            install(JsonFeature) {
-                serializer = GsonSerializer {
+            install(ContentNegotiation) {
+                gson {
                     serializeNulls()
                     setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
                 }

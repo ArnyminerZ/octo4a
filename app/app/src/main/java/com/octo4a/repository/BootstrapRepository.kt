@@ -1,13 +1,15 @@
 package com.octo4a.repository
 
 import android.content.Context
-import android.os.Build
-import android.util.Log
 import android.util.Pair
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asLiveData
-import com.octo4a.utils.*
+import com.octo4a.utils.ProgressTrackingInputStream
+import com.octo4a.utils.TLSSocketFactory
+import com.octo4a.utils.getArchString
+import com.octo4a.utils.getOutputAsString
+import com.octo4a.utils.setPassword
+import com.octo4a.utils.waitAndPrintOutput
 import com.octo4a.viewmodel.BootstrapItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -58,7 +60,7 @@ class BootstrapRepositoryImpl(
         val HOME_PATH = "$FILES_PATH"
     }
 
-    val filesPath: String by lazy { context.getExternalFilesDir(null).absolutePath }
+    val filesPath: String by lazy { context.getExternalFilesDir(null)!!.absolutePath }
     private var _commandsFlow = MutableSharedFlow<String>(100)
     private var _downloadProgressFlow = MutableStateFlow(0)
     private var _selectedGitHubRelease: BootstrapItem? = null
@@ -70,14 +72,6 @@ class BootstrapRepositoryImpl(
 
     override val isBootstrapInstallItemSelected: Boolean
         get() = _selectedGitHubRelease != null
-
-    private fun shouldUsePre5Bootstrap(): Boolean {
-        if (getArchString() != "arm" && getArchString() != "i686") {
-            return false
-        }
-
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP
-    }
 
     override fun selectReleaseForInstallation(release: BootstrapItem) {
         _selectedGitHubRelease = release
@@ -176,13 +170,6 @@ class BootstrapRepositoryImpl(
         withContext(Dispatchers.IO) {
             logger.log(this) { "Bootstrap downloaded, extracting it..." }
             runCommand("ls", prooted = false).waitAndPrintOutput(logger)
-
-            if (shouldUsePre5Bootstrap()) {
-                runCommand(
-                    "rm -rf bin && mv bin-pre5 bin && rm -rf libexec && mv libexec-pre5 libexec",
-                    prooted = false
-                ).waitAndPrintOutput(logger)
-            }
 
             // First call inside of proot will automatically extract the bootstrap
             runCommand("ls").waitAndPrintOutput(logger)

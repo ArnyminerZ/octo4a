@@ -5,27 +5,31 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.res.ResourcesCompat
 import com.octo4a.R
+import com.octo4a.databinding.ActivityInstallationProgressBinding
 import com.octo4a.service.OctoPrintService
 import com.octo4a.repository.ServerStatus
 import com.octo4a.repository.getInstallationProgress
 import com.octo4a.ui.fragments.TerminalSheetDialog
 import com.octo4a.ui.views.InstallationProgressItem
-import com.octo4a.utils.getArchString
-import com.octo4a.utils.preferences.MainPreferences
 import com.octo4a.viewmodel.InstallationViewModel
-import kotlinx.android.synthetic.main.activity_installation_progress.*
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class InstallationActivity : AppCompatActivity() {
     private val installationViewModel: InstallationViewModel by viewModel()
 
+    private lateinit var binding: ActivityInstallationProgressBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Inflate the layout
+        binding = ActivityInstallationProgressBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         supportActionBar?.hide()
 
@@ -35,53 +39,45 @@ class InstallationActivity : AppCompatActivity() {
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
         )
 
-        showBugReportingDialog(MainPreferences(this))
-
         installationViewModel.serverStatus.observe(this) {
             if(it == ServerStatus.InstallationError) {
-                progressTextView.text = "FATAL ERROR"
-                progressTextView.textSize = 32.0f
+                binding.progressTextView.text = "FATAL ERROR"
+                binding.progressTextView.textSize = 32.0f
             } else {
-                progressTextView.text = "${it.getInstallationProgress()}%"
+                binding.progressTextView.text = "${it.getInstallationProgress()}%"
             }
             setItemsState(it)
             //continueButton.isEnabled = it == ServerStatus.Running
         }
 
         installationViewModel.installErrorDescription.observe(this) {
-            errorContentsTextView.text = it
+            binding.errorContentsTextView.text = it
         }
 
         installationViewModel.bootstrapDownloadProgress.observe(this) {
-            bootstrapItem.statusText = resources.getString(R.string.installation_step_downloading, "$it%")
+            binding.bootstrapItem.statusText = resources.getString(R.string.installation_step_downloading, "$it%")
         }
 
-        continueButton.setOnClickListener {
+        binding.continueButton.setOnClickListener {
             stopService(Intent(this, OctoPrintService::class.java))
             val intent = Intent(this, InitialActivity::class.java)
             startActivity(intent)
         }
 
-        logsButton.setOnClickListener {
+        binding.logsButton.setOnClickListener {
             val logsFragment = TerminalSheetDialog()
             logsFragment.show(supportFragmentManager, logsFragment.tag)
         }
-        seeLogsButton.setOnClickListener {
+        binding.seeLogsButton.setOnClickListener {
             val logsFragment = TerminalSheetDialog()
             logsFragment.show(supportFragmentManager, logsFragment.tag)
         }
-        clearDataAndRestart.setOnClickListener{
+        binding.clearDataAndRestart.setOnClickListener{
             try {
-                val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
                 // clearing app data
-                if (Build.VERSION_CODES.KITKAT <= Build.VERSION.SDK_INT) {
-                    activityManager.clearApplicationUserData()
-                } else {
-                    val packageName = applicationContext.packageName
-                    val runtime = Runtime.getRuntime();
-                    runtime.exec("pm clear $packageName");
-                }
-
+                val packageName = applicationContext.packageName
+                val runtime = Runtime.getRuntime()
+                runtime.exec("pm clear $packageName")
 
                 Runtime.getRuntime().exit(0)
             } catch (e: Exception) {
@@ -92,18 +88,18 @@ class InstallationActivity : AppCompatActivity() {
 
     private fun setItemsState(status: ServerStatus) {
         if(status == ServerStatus.InstallationError) {
-            progressList.visibility = View.GONE
-            errorWrapper.visibility = View.VISIBLE
-            mainInstallationLayout.background = resources.getDrawable(R.drawable.red_gradient)
+            binding.progressList.visibility = View.GONE
+            binding.errorWrapper.visibility = View.VISIBLE
+            binding.mainInstallationLayout.background = ResourcesCompat.getDrawable(resources, R.drawable.red_gradient, theme)
         } else {
-            progressList.visibility = View.VISIBLE
-            errorWrapper.visibility = View.GONE
-            mainInstallationLayout.background = resources.getDrawable(R.drawable.green_gradient)
+            binding.progressList.visibility = View.VISIBLE
+            binding.errorWrapper.visibility = View.GONE
+            binding.mainInstallationLayout.background = ResourcesCompat.getDrawable(resources, R.drawable.green_gradient, theme)
         }
-        bootstrapItem.setStatus(status, ServerStatus.DownloadingBootstrap)
-        extractingItem.setStatus(status, ServerStatus.ExtractingBootstrap)
-        bootingOctoprintItem.setStatus(status, ServerStatus.BootingUp)
-        installationCompleteItem.setStatus(status, ServerStatus.Running)
+        binding.bootstrapItem.setStatus(status, ServerStatus.DownloadingBootstrap)
+        binding.extractingItem.setStatus(status, ServerStatus.ExtractingBootstrap)
+        binding.bootingOctoprintItem.setStatus(status, ServerStatus.BootingUp)
+        binding.installationCompleteItem.setStatus(status, ServerStatus.Running)
     }
 
     private fun InstallationProgressItem.setStatus(currentStatus: ServerStatus, requiredStatus: ServerStatus) {

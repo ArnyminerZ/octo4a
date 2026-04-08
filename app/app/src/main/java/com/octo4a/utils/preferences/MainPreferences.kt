@@ -3,6 +3,7 @@ package com.octo4a.utils.preferences
 import android.content.Context
 
 class MainPreferences(context: Context) : Preferences(context, true) {
+    var bootstrapDirectory by stringPref()
     var enableCameraServer by booleanPref()
     var selectedCamera by stringPref(defaultValue = null)
     var selectedResolution by stringPref()
@@ -20,8 +21,6 @@ class MainPreferences(context: Context) : Preferences(context, true) {
     var imageRotation by stringPref(defaultValue = "0")
     var fpsLimit by stringPref(defaultValue = "-1")
     var sshPasword by stringPref()
-    var enableBugReporting by booleanPref(defaultValue = false)
-    var hasAskedAboutReporting by booleanPref(defaultValue = false)
     var extensionSettings by stringPref(defaultValue = "[]")
     var updateDismissed by stringPref()
     var startOnBoot by booleanPref(defaultValue = false)

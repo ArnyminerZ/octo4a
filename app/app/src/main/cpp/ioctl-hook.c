@@ -8,7 +8,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/file.h>
-#include <stdlib.h>
+#include <unistd.h>
 #include <signal.h>
 
 int g_obvio=0;
@@ -33,6 +33,7 @@ int writeEventToPipe(char* event, int len) {
     write(eventFifoFd, event, len);
     write(eventFifoFd, eventJsonEnd, sizeof(eventJsonEnd)-1);
     close(eventFifoFd);
+    return 0;
 }
 
 int ioctl(int fd, int request, ...)

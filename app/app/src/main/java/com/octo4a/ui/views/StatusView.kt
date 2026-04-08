@@ -5,19 +5,21 @@ import android.graphics.PorterDuff
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.ProgressBar
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
+import androidx.core.content.withStyledAttributes
 import androidx.core.view.setPadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.octo4a.R
+import com.octo4a.databinding.ViewStatusCardBinding
 import com.octo4a.repository.ServerStatus
 import com.octo4a.viewmodel.IPAddress
-import kotlinx.android.synthetic.main.view_installation_item.view.*
-import kotlinx.android.synthetic.main.view_status_card.view.*
 
 class IPAddressListAdapter(private val dataSet: Array<IPAddress>) :
     RecyclerView.Adapter<IPAddressListAdapter.ViewHolder>() {
@@ -46,9 +48,14 @@ constructor(
 
     var onActionClicked: () -> Unit = {}
 
+    private var _binding: ViewStatusCardBinding? = null
+    private val binding get() = _binding!!
+
+    val actionProgressbar: ProgressBar? get() = _binding?.actionProgressbar
+    val actionButton: ImageButton? get() = _binding?.actionButton
+
     init {
-        val inflater = ctx.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
-        inflater.inflate(R.layout.view_status_card, this)
+        _binding = ViewStatusCardBinding.inflate(LayoutInflater.from(context), this)
         setPadding(12)
         attributeSet?.apply {
             val styledAttributes =
@@ -60,17 +67,17 @@ constructor(
 
             val backgroundDrawable = ContextCompat.getDrawable(context, R.drawable.circle_drawable)
             backgroundDrawable!!.setColorFilter(iconColor, PorterDuff.Mode.SRC_ATOP)
-            iconCircle.background = backgroundDrawable
+            binding.iconCircle.background = backgroundDrawable
 
-            iconCircle.iconView.setImageDrawable(icon)
-            titleText.text = titleValue
-            subtitleText.text = subtitleValue
+            binding.iconView.setImageDrawable(icon)
+            binding.titleText.text = titleValue
+            binding.subtitleText.text = subtitleValue
             styledAttributes.recycle()
-            ipAddressList.adapter = IPAddressListAdapter(arrayOf())
-            ipAddressList.layoutManager = LinearLayoutManager(context)
+            binding.ipAddressList.adapter = IPAddressListAdapter(arrayOf())
+            binding.ipAddressList.layoutManager = LinearLayoutManager(context)
         }
 
-        actionButton.setOnClickListener {
+        binding.actionButton.setOnClickListener {
             onActionClicked()
         }
     }
@@ -79,44 +86,44 @@ constructor(
         val backgroundDrawable = ContextCompat.getDrawable(context, resource)
         val color = ContextCompat.getColor(context, colorRes);
         backgroundDrawable!!.setColorFilter(color, PorterDuff.Mode.SRC_ATOP)
-        actionButton.background = backgroundDrawable
+        binding.actionButton.background = backgroundDrawable
     }
 
     var title: String
         get() = ""
         set(value) {
-            titleText.text = value
+            binding.titleText.text = value
         }
 
     var subtitle: String
         get() = ""
         set(value) {
-            subtitleText.text = value
+            binding.subtitleText.text = value
         }
     var showIpAddresses: Boolean
         get() = false
         set(value) {
             if (value) {
-                ipAddressList.visibility = VISIBLE
-                subtitleText.visibility = GONE
-                warningText.visibility = if (warningText.text.isEmpty()) GONE else VISIBLE
+                binding.ipAddressList.visibility = VISIBLE
+                binding.subtitleText.visibility = GONE
+                binding.warningText.visibility = if (binding.warningText.text.isEmpty()) GONE else VISIBLE
             } else {
-                ipAddressList.visibility = GONE
-                subtitleText.visibility = VISIBLE
-                warningText.visibility = GONE
+                binding.ipAddressList.visibility = GONE
+                binding.subtitleText.visibility = VISIBLE
+                binding.warningText.visibility = GONE
             }
         }
 
     var ipAddresses: Array<IPAddress>
         get() = arrayOf()
         set(value) {
-            ipAddressList.adapter = IPAddressListAdapter(value)
+            binding.ipAddressList.adapter = IPAddressListAdapter(value)
         }
     var warning: String
         get() = ""
         set(value) {
-            warningText.text = value
-            warningText.visibility = if (value.isEmpty() || ipAddressList.visibility != VISIBLE) GONE else VISIBLE
+            binding.warningText.text = value
+            binding.warningText.visibility = if (value.isEmpty() || binding.ipAddressList.visibility != VISIBLE) GONE else VISIBLE
         }
 }
 

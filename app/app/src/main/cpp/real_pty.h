@@ -13,7 +13,7 @@ extern "C" {
    attributes according to TERMP and WINP and return handles for both
    ends in AMASTER and ASLAVE.  */
 int openpty (int *__amaster, int *__aslave, char *__name,
-		    struct termios *__termp, struct winsize *__winp);
+		    const struct termios *__termp, const struct winsize *__winp);
 
 #ifdef __cplusplus
 }

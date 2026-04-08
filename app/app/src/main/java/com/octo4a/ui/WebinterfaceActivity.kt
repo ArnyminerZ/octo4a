@@ -10,32 +10,35 @@ import android.view.WindowManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
-import com.octo4a.R
-import kotlinx.android.synthetic.main.activity_webinterface.*
+import com.octo4a.databinding.ActivityWebinterfaceBinding
 
 const val WEBINTERFACE_ADDRESS = "127.0.0.1:5000"
 
 class WebinterfaceActivity : AppCompatActivity() {
 
+    private var _binding: ActivityWebinterfaceBinding? = null
+    private val binding get() = _binding!!
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_webinterface)
-        webview.webViewClient = WebinterfaceClient(this)
-        webview.settings.loadsImagesAutomatically = true
-        webview.settings.javaScriptEnabled = true
-        webview.settings.domStorageEnabled = true
-        webview.settings.userAgentString = "TouchUI"
-        webview.scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
-        webview.loadUrl("http://$WEBINTERFACE_ADDRESS")
+        _binding = ActivityWebinterfaceBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.webview.webViewClient = WebinterfaceClient(this)
+        binding.webview.settings.loadsImagesAutomatically = true
+        binding.webview.settings.javaScriptEnabled = true
+        binding.webview.settings.domStorageEnabled = true
+        binding.webview.settings.userAgentString = "TouchUI"
+        binding.webview.scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
+        binding.webview.loadUrl("http://$WEBINTERFACE_ADDRESS")
     }
 
     override fun onResume() {
         window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
             WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && !isPinned()) {
+        if (!isPinned()) {
             startLockTask()
         }
         super.onResume()
@@ -47,24 +50,22 @@ class WebinterfaceActivity : AppCompatActivity() {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             (activityManager.lockTaskModeState
                     != ActivityManager.LOCK_TASK_MODE_NONE)
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP){
-            activityManager.isInLockTaskMode
         } else {
-            false
+            activityManager.isInLockTaskMode
         }
     }
 
     override fun onBackPressed() {
         if (!isPinned()){
             super.onBackPressed()
-        } else if (webview.canGoBack()) {
-            webview.goBack()
+        } else if (binding.webview.canGoBack()) {
+            binding.webview.goBack()
         }
     }
 
     private fun webViewLoadingFinished() {
-        webview.visibility = View.VISIBLE
-        loadingIndicator.visibility = View.GONE
+        binding.webview.visibility = View.VISIBLE
+        binding.loadingIndicator.visibility = View.GONE
     }
 
     private class WebinterfaceClient(val activity: WebinterfaceActivity): WebViewClient() {
@@ -73,7 +74,6 @@ class WebinterfaceActivity : AppCompatActivity() {
             super.onPageFinished(view, url)
         }
 
-        @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
         override fun shouldOverrideUrlLoading(
             view: WebView?,
             request: WebResourceRequest?

@@ -3,13 +3,11 @@ package com.octo4a.ui.views
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-
 import androidx.constraintlayout.widget.ConstraintLayout
-import com.octo4a.R
+import com.octo4a.databinding.ExtensionViewBinding
 import com.octo4a.repository.ExtensionStatus
 import com.octo4a.repository.ExtensionsRepository
 import com.octo4a.repository.RegisteredExtension
-import kotlinx.android.synthetic.main.extension_view.view.*
 
 class ExtensionView @JvmOverloads
 constructor(private val ctx: Context, private val extensionsRepository: ExtensionsRepository, private val attributeSet: AttributeSet? = null, private val defStyleAttr: Int = 0)
@@ -17,13 +15,15 @@ constructor(private val ctx: Context, private val extensionsRepository: Extensio
 
     var onActionClicked: () -> Unit = {}
 
+    private var _binding: ExtensionViewBinding? = null
+    private val binding get() = _binding!!
+
     init {
-        val inflater = ctx.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
-        inflater.inflate(R.layout.extension_view, this)
+        _binding = ExtensionViewBinding.inflate(LayoutInflater.from(context), this)
     }
 
     fun setExtensionDescription(extensionInfo: RegisteredExtension) {
-        titleText.text = extensionInfo.title
+        binding.titleText.text = extensionInfo.title
 
         val status = when (extensionInfo.status) {
             ExtensionStatus.Stopped -> " (stopped)"
@@ -31,11 +31,11 @@ constructor(private val ctx: Context, private val extensionsRepository: Extensio
             else -> " (crashed)"
         }
 
-        subtitleText.text = extensionInfo.description + status
+        binding.subtitleText.text = extensionInfo.description + status
 
 
-        extensionEnabled.isChecked = extensionsRepository.getExtensionSettings(extensionInfo.name)?.enabled ?: false
-        extensionEnabled.setOnCheckedChangeListener { _, checked ->
+        binding.extensionEnabled.isChecked = extensionsRepository.getExtensionSettings(extensionInfo.name)?.enabled ?: false
+        binding.extensionEnabled.setOnCheckedChangeListener { _, checked ->
             extensionsRepository.modifyExtensionSetting(extensionInfo.name, checked)
         }
     }

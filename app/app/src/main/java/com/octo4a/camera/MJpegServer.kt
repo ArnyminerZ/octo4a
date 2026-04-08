@@ -29,7 +29,7 @@ class MJpegServer(port: Int, private val frameProvider: MJpegFrameProvider): Nan
                     var res: Response? = null
                     kotlin.runCatching {
                         runBlocking {
-                            val data = frameProvider?.takeSnapshot()
+                            val data = frameProvider.takeSnapshot()
                             val inputStream = ByteArrayInputStream(data)
 
                             res = newFixedLengthResponse(

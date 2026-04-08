@@ -3,6 +3,7 @@ package com.octo4a.ui
 import android.app.AlertDialog
 import android.app.UiModeManager
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -14,12 +15,11 @@ import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.LifecycleService
 import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
 import com.octo4a.R
 import com.octo4a.camera.CameraService
-import com.octo4a.camera.LegacyCameraService
+import com.octo4a.databinding.ActivityMainBinding
 import com.octo4a.repository.LoggerRepository
 import com.octo4a.serial.VirtualSerialDriver
 import com.octo4a.serial.id
@@ -27,21 +27,26 @@ import com.octo4a.service.OctoPrintService
 import com.octo4a.ui.fragments.TerminalSheetDialog
 import com.octo4a.utils.preferences.MainPreferences
 import com.octo4a.utils.isServiceRunning
-import kotlinx.android.synthetic.main.activity_main.*
 import org.koin.android.ext.android.inject
 
 class MainActivity : AppCompatActivity() {
     private val logger: LoggerRepository by inject()
     private val vsp: VirtualSerialDriver by inject()
     private val mainPreferences: MainPreferences by inject()
-    private val pm  by lazy { getSystemService(LifecycleService.POWER_SERVICE) as PowerManager }
+    private val pm  by lazy { getSystemService(Context.POWER_SERVICE) as PowerManager }
     private val prefs: MainPreferences by inject()
+
+    private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        setSupportActionBar(my_toolbar)
-        bottomNavigationBar.setupWithNavController(findNavController(R.id.navHost))
+
+        // Inflate the layout
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        setSupportActionBar(binding.myToolbar)
+        binding.bottomNavigationBar.setupWithNavController(findNavController(R.id.navHost))
         vsp.updateDevicesList(OctoPrintService.BROADCAST_SERVICE_USB_GOT_ACCESS)
 
         // Required for acquiring wakelock
@@ -49,25 +54,16 @@ class MainActivity : AppCompatActivity() {
             showBatteryOptimizationDialog()
         }
 
-        showBugReportingDialog(mainPreferences)
-
         startCameraServerIfNeeded()
     }
 
     private val cameraServerRunning by lazy {
-        isServiceRunning(CameraService::class.java) || isServiceRunning(
-            LegacyCameraService::class.java
-        )
+        isServiceRunning(CameraService::class.java)
     }
     private fun startCameraServerIfNeeded() {
         if (!cameraServerRunning && prefs.enableCameraServer) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                val intent = Intent(this, CameraService::class.java)
-                startService(intent)
-            } else {
-                val intent = Intent(this, LegacyCameraService::class.java)
-                startService(intent)
-            }
+            val intent = Intent(this, CameraService::class.java)
+            startService(intent)
         }
     }
 
@@ -122,8 +118,8 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
-        when(item?.itemId) {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when(item.itemId) {
             R.id.action_show_logs -> {
                 val logsFragment = TerminalSheetDialog()
                 logsFragment.show(supportFragmentManager, logsFragment.tag)

@@ -28,8 +28,7 @@
                 app:title="Visit project's website"
                 app:subtitle="octo4a is completely open-source"
                 android:layout_height="wrap_content"/>
-        <View style="@style/Divider"
-              android:id="@id/dividerView"/>
+        <View style="@style/Divider" />
         <com.octo4a.ui.views.StatusView
                 android:layout_width="match_parent"
                 android:layout_margin="8dp"
@@ -39,8 +38,7 @@
                 app:title="Join our telegram chat"
                 app:subtitle="Feel free to post your feedback"
                 android:layout_height="wrap_content"/>
-        <View style="@style/Divider"
-              android:id="@id/dividerView"/>
+        <View style="@style/Divider" />
         <com.octo4a.ui.views.StatusView
                 android:layout_width="match_parent"
                 android:layout_margin="8dp"

@@ -9,12 +9,12 @@ import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.octo4a.R
+import com.octo4a.databinding.SelectDriverBottomSheetBinding
+import com.octo4a.databinding.ViewUsbDevicesItemBinding
 import com.octo4a.serial.ConnectedUsbDevice
 import com.octo4a.serial.SerialDriverClass
 import com.octo4a.serial.VirtualSerialDriver
 import com.octo4a.serial.getCustomPrinterProber
-import kotlinx.android.synthetic.main.select_driver_bottom_sheet.*
-import kotlinx.android.synthetic.main.view_usb_devices_item.view.*
 
 class UsbDeviceView @JvmOverloads
 constructor(private val ctx: Context, private val vsp: VirtualSerialDriver, private val attributeSet: AttributeSet? = null, private val defStyleAttr: Int = 0)
@@ -22,9 +22,11 @@ constructor(private val ctx: Context, private val vsp: VirtualSerialDriver, priv
 
     private val prober by lazy { getCustomPrinterProber() }
 
+    private var _binding: ViewUsbDevicesItemBinding? = null
+    private val binding get() = _binding!!
+
     init {
-        val inflater = ctx.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
-        inflater.inflate(R.layout.view_usb_devices_item, this)
+        _binding = ViewUsbDevicesItemBinding.inflate(LayoutInflater.from(context), this)
         layoutTransition = LayoutTransition()
     }
 
@@ -38,30 +40,30 @@ constructor(private val ctx: Context, private val vsp: VirtualSerialDriver, priv
             SerialDriverClass.UNKNOWN -> "Unknown"
         }
 
-        serialDriverText.text = driverText + " " + context.getString(R.string.serial_driver)
+        binding.serialDriverText.text = driverText + " " + context.getString(R.string.serial_driver)
         if (!usbDevice.autoDetect) {
-            serialDriverText.text = serialDriverText.text.toString() + context.getString(R.string.tap_to_select)
+            binding.serialDriverText.text = binding.serialDriverText.text.toString() + context.getString(R.string.tap_to_select)
         }
     }
 
     fun setUsbDevice(usbDevice: ConnectedUsbDevice) {
-        vidPidText.text = "VID " + usbDevice.vendorId.toString(16) + " / PID " + usbDevice.productId.toString(16)
+        binding.vidPidText.text = "VID " + usbDevice.vendorId.toString(16) + " / PID " + usbDevice.productId.toString(16)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            titleText.text = usbDevice.device.productName
+            binding.titleText.text = usbDevice.device.productName
         }
 
         drawDriverInfo(usbDevice)
-        selectCheckbox.isChecked = usbDevice.isSelected
-        selectCheckbox.setOnCheckedChangeListener { _, checked ->
+        binding.selectCheckbox.isChecked = usbDevice.isSelected
+        binding.selectCheckbox.setOnCheckedChangeListener { _, checked ->
             if (checked) {
                 if (usbDevice.driverClass != SerialDriverClass.UNKNOWN) {
                     vsp.tryToSelectDevice(usbDevice)
                 } else {
-                    selectCheckbox.isChecked = false
+                    binding.selectCheckbox.isChecked = false
                     Toast.makeText(context, context.getString(R.string.requesting_usb_permission), Toast.LENGTH_LONG).show()
                 }
             } else {
-                selectCheckbox.isChecked = true
+                binding.selectCheckbox.isChecked = true
             }
         }
 
@@ -76,43 +78,44 @@ constructor(private val ctx: Context, private val vsp: VirtualSerialDriver, priv
             return
         }
         val bottomSheetDialog = BottomSheetDialog(context)
-        bottomSheetDialog.setContentView(R.layout.select_driver_bottom_sheet)
+        val binding = SelectDriverBottomSheetBinding.inflate(LayoutInflater.from(context))
+        bottomSheetDialog.setContentView(binding.root)
 
 
-        bottomSheetDialog.apply {
+        binding.apply {
             ftdi.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.FTDI
                 drawDriverInfo(usbDevice)
                 vsp.tryToSelectDevice(usbDevice)
-                dismiss()
+                bottomSheetDialog.dismiss()
             }
 
             cp21xx.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.CP21XX
                 drawDriverInfo(usbDevice)
                 vsp.tryToSelectDevice(usbDevice)
-                dismiss()
+                bottomSheetDialog.dismiss()
             }
 
             prolific.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.PROLIFIC
                 drawDriverInfo(usbDevice)
                 vsp.tryToSelectDevice(usbDevice)
-                dismiss()
+                bottomSheetDialog.dismiss()
             }
 
             cdcAcm.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.CDC
                 drawDriverInfo(usbDevice)
                 vsp.tryToSelectDevice(usbDevice)
-                dismiss()
+                bottomSheetDialog.dismiss()
             }
 
             ch341.setOnClickListener {
                 usbDevice.driverClass = SerialDriverClass.CH341
                 drawDriverInfo(usbDevice)
                 vsp.tryToSelectDevice(usbDevice)
-                dismiss()
+                bottomSheetDialog.dismiss()
             }
         }
         bottomSheetDialog.show()

@@ -1,12 +1,16 @@
 package com.octo4a.repository
 
 import io.ktor.client.*
+import io.ktor.client.call.body
 import io.ktor.client.request.*
 import io.ktor.http.*
+import kotlinx.serialization.Serializable
 import java.util.Date
 
+@Serializable
 data class GithubAsset(val name: String, val url: String, val browserDownloadUrl: String)
 
+@Serializable
 data class GithubRelease(val tagName: String, val zipballUrl: String, val body: String, val assets: List<GithubAsset>, val htmlUrl: String, val name: String, val prerelease: Boolean, val publishedAt: Date)
 
 interface GithubRepository {
@@ -21,13 +25,13 @@ class GithubRepositoryImpl(val httpClient: HttpClient): GithubRepository {
         return httpClient.get {
             url("${baseUrl}repos/${repository}/releases/latest")
             contentType(ContentType.Application.Json)
-        }
+        }.body()
     }
 
     override suspend fun getNewestReleases(repository: String): List<GithubRelease> {
         return httpClient.get {
             url("${baseUrl}repos/${repository}/releases")
             contentType(ContentType.Application.Json)
-        }
+        }.body()
     }
 }

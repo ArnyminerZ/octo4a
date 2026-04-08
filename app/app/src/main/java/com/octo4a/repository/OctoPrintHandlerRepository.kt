@@ -84,7 +84,7 @@ class OctoPrintHandlerRepositoryImpl(
     private val externalStorageSymlinkPath =
         Environment.getExternalStorageDirectory().path + "/OctoPrint"
     private val octoPrintStoragePath =
-        "${context.getExternalFilesDir(null).absolutePath}/.octoprint"
+        "${context.getExternalFilesDir(null)!!.absolutePath}/.octoprint"
     private val configFile by lazy {
         File("$octoPrintStoragePath/config.yaml")
     }

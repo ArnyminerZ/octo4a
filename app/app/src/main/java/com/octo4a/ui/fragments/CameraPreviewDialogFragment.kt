@@ -6,13 +6,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
-import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.annotation.RequiresApi
 import androidx.camera.core.Preview
 import androidx.core.view.isGone
 import androidx.fragment.app.DialogFragment
@@ -21,15 +19,11 @@ import com.google.android.material.slider.Slider
 import com.google.android.material.slider.Slider.OnSliderTouchListener
 import com.octo4a.R
 import com.octo4a.camera.CameraService
+import com.octo4a.databinding.DialogCameraPreviewBinding
 import com.octo4a.repository.LoggerRepository
 import com.octo4a.utils.preferences.MainPreferences
-import kotlinx.android.synthetic.main.dialog_camera_preview.manualFocusCheckbox
-import kotlinx.android.synthetic.main.dialog_camera_preview.manualFocusSlider
-import kotlinx.android.synthetic.main.dialog_camera_preview.manualFocusText
-import kotlinx.android.synthetic.main.dialog_camera_preview.view.previewView
 import org.koin.android.ext.android.inject
 
-@RequiresApi(Build.VERSION_CODES.LOLLIPOP) // not used on legacy devices
 class CameraPreviewDialogFragment : DialogFragment() {
     private var createdView: View? = null
 
@@ -37,6 +31,9 @@ class CameraPreviewDialogFragment : DialogFragment() {
     private val mainPreferences: MainPreferences by inject()
     private val logger: LoggerRepository by inject()
     private var _cameraPreview: Preview? = null
+
+    private var _binding: DialogCameraPreviewBinding? = null
+    private val binding get() = _binding!!
 
     private val cameraServiceConnection = object : ServiceConnection {
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
@@ -81,7 +78,13 @@ class CameraPreviewDialogFragment : DialogFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        return inflater.inflate(R.layout.dialog_camera_preview, container, false)
+        _binding = DialogCameraPreviewBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun reinitPreview() {
@@ -96,25 +99,25 @@ class CameraPreviewDialogFragment : DialogFragment() {
         val supportsManualFocus = minFocalLength != null && minFocalLength > 0f
 
         view?.apply {
-            _cameraPreview?.setSurfaceProvider(previewView.surfaceProvider)
-            manualFocusSlider?.isGone = !(mainPreferences.manualAF && supportsManualFocus)
-            manualFocusCheckbox?.isGone = !supportsManualFocus
-            manualFocusCheckbox?.isChecked = supportsManualFocus && mainPreferences.manualAF
-            manualFocusCheckbox.setOnCheckedChangeListener { _, checked ->
-                manualFocusSlider.isGone = !checked
+            _cameraPreview?.setSurfaceProvider(binding.previewView.surfaceProvider)
+            binding.manualFocusSlider.isGone = !(mainPreferences.manualAF && supportsManualFocus)
+            binding.manualFocusCheckbox.isGone = !supportsManualFocus
+            binding.manualFocusCheckbox.isChecked = supportsManualFocus && mainPreferences.manualAF
+            binding.manualFocusCheckbox.setOnCheckedChangeListener { _, checked ->
+                binding.manualFocusSlider.isGone = !checked
                 mainPreferences.manualAF = checked
                 reinitPreview()
             }
 
             if (supportsManualFocus) {
-                manualFocusSlider.valueTo = _cameraService!!.getCameraMinFocalLength() ?: 0f
-                manualFocusSlider.addOnChangeListener { _, value, fromUser ->
+                binding.manualFocusSlider.valueTo = _cameraService!!.getCameraMinFocalLength() ?: 0f
+                binding.manualFocusSlider.addOnChangeListener { _, value, fromUser ->
                     if (fromUser) {
                         mainPreferences.manualAFValue = value
                     }
                 }
 
-                manualFocusSlider?.addOnSliderTouchListener(object : OnSliderTouchListener {
+                binding.manualFocusSlider.addOnSliderTouchListener(object : OnSliderTouchListener {
                     @SuppressLint("RestrictedApi")
                     override fun onStartTrackingTouch(p0: Slider) {
                     }
@@ -126,11 +129,11 @@ class CameraPreviewDialogFragment : DialogFragment() {
                     }
                 })
 
-                manualFocusSlider.value = mainPreferences.manualAFValue
+                binding.manualFocusSlider.value = mainPreferences.manualAFValue
 
                 // make the text also clickable
-                manualFocusText.setOnClickListener {
-                    manualFocusCheckbox.performClick()
+                binding.manualFocusText.setOnClickListener {
+                    binding.manualFocusCheckbox.performClick()
                 }
             }
         }

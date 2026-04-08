@@ -2,8 +2,9 @@
     <string name="app_name">OctoPrint For Android</string>
     <string name="landing_install">Install OctoPrint</string>
     <string name="landing_no_installation">No existing installation detected</string>
-    <string name="landing_description">This application will install OctoPrint server on your android device. Please
-        make sure that you have at least 800mb of storage available. You will also need an OTG cable in order to connect
+    <string name="landing_description">This application will install OctoPrint server on your android device.
+        You will be asked to select a directory on your device to download all the server data into. Please
+        make sure that there are at least 800mb of storage available. You will also need an OTG cable in order to connect
         your phone to your 3d printer.\n\nThis project is an unofficial product, not affiliated with OctoPrint project.
     </string>
     <string name="installation_step_downloading">Downloading bootstrap (%1$s)…</string>
@@ -53,7 +54,7 @@
     <string name="serial_driver"> serial driver</string>
     <string name="tap_to_select"> (tap to select)</string>
     <string name="installation_corrupt">Installation corrupted</string>
-    <string name="missing_write_permission">Missing storage permission…</string>
+    <string name="select_directory">Select a directory to store bootstrap into…</string>
     <string name="bootstrap_not_selected">No bootstrap version selected…</string>
     <string name="missing_network">No network connection</string>
     <string name="tap_to_reinstall">tap to reinstall the app</string>

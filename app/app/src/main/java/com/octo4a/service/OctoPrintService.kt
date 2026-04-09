@@ -8,6 +8,7 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.asLiveData
 import com.octo4a.R
@@ -62,7 +63,12 @@ class OctoPrintService : LifecycleService() {
 
     private val notificationBuilder by lazy {
         val notificationIntent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, 0)
+        val pendingIntent = PendingIntent.getActivity(
+            this,
+            0,
+            notificationIntent,
+            PendingIntent.FLAG_IMMUTABLE
+        )
 
         NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("OctoPrint")
@@ -104,7 +110,11 @@ class OctoPrintService : LifecycleService() {
     }
 
     override fun onCreate() {
-        registerReceiver(broadcastReceiver, intentFilter)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(broadcastReceiver, intentFilter, RECEIVER_EXPORTED)
+        } else {
+            registerReceiver(broadcastReceiver, intentFilter)
+        }
         bootstrapRepository.ensureHomeDirectory()
 
         scope.launch {

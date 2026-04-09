@@ -27,11 +27,11 @@ val appModule = module {
                     setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
                 }
             }
-            engine {
+            /*engine {
                 sslManager = {
                     it.sslSocketFactory = TLSSocketFactory(androidContext())
                 }
-            }
+            }*/
         }
     }
 

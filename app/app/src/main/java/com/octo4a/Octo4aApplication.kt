@@ -14,7 +14,7 @@ class Octo4aApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        initializeSSLContext()
+        // initializeSSLContext()
 
         // Start Koin
         startKoin {

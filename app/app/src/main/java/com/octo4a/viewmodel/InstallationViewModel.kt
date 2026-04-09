@@ -29,12 +29,16 @@ class InstallationViewModel(context: Application, octoPrintHandlerRepository: Oc
             withIO {
                 try {
                     // Fetch releases from octo4a-bootstrap-builder
+                    println("fetching newest release...")
                     val newestReleases = githubRepository.getNewestReleases("feelfreelinux/octo4a-bootstrap-builder").toMutableList()
 
                     // Sort for newest releases
                     newestReleases.sortByDescending { it.publishedAt }
+                    println("There are ${newestReleases.size} releases")
+                    newestReleases.forEach { println("Release: ${it.name}") }
 
                     val arch = getArchString()
+                    println("Arch: $arch")
 
                     val bootstrapItems = newestReleases.mapNotNull {
                         // Get matching asset
@@ -45,7 +49,7 @@ class InstallationViewModel(context: Application, octoPrintHandlerRepository: Oc
                         if (nameSplit.size != 2 || (asset == null)) null
                         else BootstrapItem("OctoPrint ${nameSplit[1]}", nameSplit.first().removePrefix("v"), asset.browserDownloadUrl, it.prerelease)
                     }
-
+                    println("Got ${bootstrapItems.size} bootstrap items")
 
                     // Latest non-prerelease should be the recommended bootstrap
                     val recommendedItem = bootstrapItems.firstOrNull { !it.prerelease }
